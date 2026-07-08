@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="en" class="h-full bg-slate-50">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CGPA Calculator</title>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            }
+          }
+        }
+      }
+    </script>
+  </head>
+  <body class="min-h-full text-slate-800 font-sans selection:bg-indigo-100 antialiased flex flex-col">
+    
+    <!-- HEADER -->
+    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-100 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="p-2 bg-gradient-to-br from-indigo-500 to-violet-600 rounded-xl text-white shadow-md shadow-indigo-100">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="4" y="4" width="16" height="16" rx="2" ry="2" />
+              <line x1="9" y1="9" x2="15" y2="9" />
+              <line x1="9" y1="13" x2="15" y2="13" />
+              <line x1="9" y1="17" x2="15" y2="17" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold bg-gradient-to-r from-slate-900 to-indigo-950 bg-clip-text text-transparent">
+              CGPA Calculator
+            </h1>
+            <p class="text-xs text-slate-500">Track semesters and simulate future success</p>
+          </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-end">
+          <!-- Backup/Restore button -->
+          <button
+            id="toggle-backup-btn"
+            class="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition-colors flex items-center gap-1.5 border border-slate-200 cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+            </svg>
+            <span>Backup / Restore</span>
+          </button>
+
+          <!-- Reset Button -->
+          <button
+            id="reset-all-btn"
+            class="px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 hover:text-red-700 rounded-lg transition-colors flex items-center gap-1.5 border border-red-200/50 cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+            </svg>
+            <span>Reset All</span>
+          </button>
+
+          <!-- Add Semester CTA -->
+          <button
+            id="add-semester-btn"
+            class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-md shadow-indigo-100 transition-all cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Add Semester
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN BODY -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      
+      <!-- BACKUP / RESTORE PANEL (COLLAPSED BY DEFAULT) -->
+      <section id="import-export-panel" class="hidden mb-8 bg-slate-900 text-slate-100 p-6 rounded-3xl shadow-xl border border-slate-800">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <span class="p-1.5 bg-slate-800 rounded-lg text-slate-300">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M20 13V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7m16 0v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5m16 0h-4a2 2 0 0 1-4 0H4" />
+              </svg>
+            </span>
+            <h3 class="font-bold text-sm">Backup and Restore Data</h3>
+          </div>
+          <button id="close-backup-btn" class="text-slate-400 hover:text-white transition-colors cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+          Your dashboard saves data locally in your browser storage automatically. Use these features to export your layout configuration or restore a snapshot.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-2">Export Configuration</label>
+            <p class="text-[11px] text-slate-400 mb-3">Save your semester courses to a local .json backup file.</p>
+            <button id="export-data-btn" class="w-full sm:w-auto px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl text-xs transition-colors cursor-pointer flex items-center justify-center gap-2">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Download Backup JSON
+            </button>
+          </div>
+          <div class="border-t border-slate-800 pt-6 md:border-t-0 md:pt-0">
+            <label class="block text-xs font-bold text-slate-300 mb-2">Restore Snapshot</label>
+            <p class="text-[11px] text-slate-400 mb-3">Paste backup JSON contents directly below to restore data:</p>
+            <textarea id="import-textarea" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-slate-300 placeholder-slate-600 focus:outline-none focus:border-indigo-500 mb-3" placeholder="{ &quot;semesters&quot;: [...] }"></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <button id="import-data-btn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs transition-colors cursor-pointer">
+                Restore Configuration
+              </button>
+              <span id="import-status-msg" class="text-xs font-medium"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TWO COLUMN BENTO LAYOUT -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- LEFT: SEMESTERS ENGINE -->
+        <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-6" id="gpa-engine">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-widest text-slate-400">Semesters & Academic Terms</h2>
+          </div>
+          
+          <!-- Dynamic semesters cards injection -->
+          <div class="flex flex-col gap-6" id="semesters-container">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+        <!-- RIGHT: LIVE ANALYTICS & SIMULATOR -->
+        <section class="lg:col-span-5 xl:col-span-4 flex flex-col gap-8">
+          
+          <!-- BENTO PILL 1: CURRENT LIVE CGPA STANDINGS -->
+          <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm flex flex-col gap-5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-widest text-slate-400">Live Academic Standings</h3>
+              <span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 font-bold text-[10px] uppercase rounded-full">10.0 Scale</span>
+            </div>
+
+            <div class="flex items-center gap-6">
+              <!-- Radial Progress Ring -->
+              <div class="relative flex items-center justify-center w-24 h-24 shrink-0">
+                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                  <circle class="text-slate-100" stroke-width="8" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50" />
+                  <circle id="circle-progress-fill" class="text-indigo-600 transition-all duration-500 ease-out" stroke-width="8" stroke-dasharray="251.327" stroke-dashoffset="0" stroke-linecap="round" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50" />
+                </svg>
+                <div class="absolute flex flex-col items-center">
+                  <span id="dashboard-cgpa-value" class="text-2xl font-black tracking-tight">0.00</span>
+                  <span id="dashboard-max-points" class="text-[10px] text-slate-300 font-semibold">/ 10.0</span>
+                </div>
+              </div>
+
+              <!-- Quick stats metadata -->
+              <div class="flex flex-col gap-1">
+                <span class="text-[10px] text-slate-400 font-extrabold uppercase tracking-wider">Overall CGPA</span>
+                <span id="dashboard-rank-value" class="text-xs font-extrabold text-indigo-950 leading-snug">First Class Standing</span>
+                <p class="text-[11px] text-slate-400 leading-normal">
+                  Calculated dynamically from <strong id="dashboard-credits-value" class="text-slate-600">0</strong> cumulative academic credits.
+                </p>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl px-4 py-3 border border-slate-100 flex items-center justify-between text-xs">
+              <span class="text-slate-500 font-medium" id="dashboard-status-text">First semester added. Add more semesters to track progress.</span>
+            </div>
+          </div>
+
+          <!-- BENTO PILL 2: WHAT-IF GRADUATION SIMULATOR -->
+          <div class="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm flex flex-col gap-5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-widest text-slate-400">Target CGPA Planner</h3>
+              <div class="flex items-center gap-1.5 cursor-pointer" id="toggle-live-calc-btn">
+                <span class="text-[10px] text-slate-400 font-bold">Use Live Data</span>
+                <div class="w-9 h-5 bg-indigo-600 rounded-full p-0.5 transition-colors relative">
+                  <div id="toggle-live-calc-dot" class="w-4 h-4 bg-white rounded-full shadow-md transform translate-x-5 transition-transform"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Manual Stat Inputs (Hidden if Live Data selected) -->
+            <div class="grid grid-cols-2 gap-4 hidden" id="manual-stats-container">
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Current CGPA</label>
+                <input
+                  id="manual-cgpa-input"
+                  type="number"
+                  min="0"
+                  max="10"
+                  step="0.01"
+                  value="7.50"
+                  class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Current Credits</label>
+                <input
+                  id="manual-credits-input"
+                  type="number"
+                  min="0"
+                  max="300"
+                  value="60"
+                  class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            <!-- Live Stat Summary (Shown if Live Data selected) -->
+            <div class="bg-slate-50 rounded-2xl px-4 py-3 border border-slate-100/60" id="live-stats-summary">
+              <div class="flex justify-between items-center text-xs">
+                <span class="text-slate-400 font-semibold">Using Current Live Benchmarks</span>
+                <span class="font-extrabold text-indigo-950 font-mono" id="live-sum-cgpa">0.00 CGPA</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1 leading-snug">
+                Pulling <span class="font-bold text-slate-600" id="live-sum-credits">0 credits</span> instantly from your semester planner tables.
+              </p>
+            </div>
+
+            <!-- Goal Specifications -->
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Target Graduation CGPA</label>
+                <input
+                  id="target-cgpa-input"
+                  type="number"
+                  min="0"
+                  max="10"
+                  step="0.05"
+                  value="8.50"
+                  class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Remaining Credits</label>
+                <input
+                  id="remaining-credits-input"
+                  type="number"
+                  min="1"
+                  max="300"
+                  value="30"
+                  class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
+            <!-- Simulation Verdict Box -->
+            <div id="simulation-verdict-box">
+              <!-- Rendered by JS -->
+            </div>
+
+            <div class="h-[1px] bg-slate-100"></div>
+
+            <!-- Interactive Projection Slider -->
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700">Project Future Performance</span>
+                <span id="future-gpa-slider-value" class="bg-indigo-100 text-indigo-700 font-bold font-mono px-2 py-0.5 rounded text-xs">
+                  8.50 Future GPA
+                </span>
+              </div>
+
+              <input
+                id="future-gpa-slider"
+                type="range"
+                min="0"
+                max="10"
+                step="0.05"
+                value="8.50"
+                class="w-full h-2 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+              />
+
+              <div class="flex justify-between text-[10px] font-bold text-slate-400 uppercase">
+                <span>0.0 (F)</span>
+                <span>Average</span>
+                <span id="slider-max-label">10.0 (Perfect)</span>
+              </div>
+
+              <!-- Result of slider simulation -->
+              <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 flex items-center justify-between mt-1">
+                <div>
+                  <span id="projected-credits-label" class="text-[10px] text-slate-400 font-bold uppercase tracking-wide block">At graduation (90 total credits)</span>
+                  <span class="text-xs font-bold text-slate-700 block mt-0.5">Projected Graduation CGPA</span>
+                </div>
+                <div class="text-right">
+                  <span id="projected-graduation-cgpa" class="text-xl font-black tracking-tight text-slate-800 block">
+                    0.00
+                  </span>
+                  <span id="projected-goal-label" class="text-xs text-slate-400 block">
+                    Goal: 8.50
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- HELPFUL TIPS BOX -->
+          <div class="bg-indigo-950 text-indigo-200 rounded-3xl p-6 shadow-sm flex flex-col gap-3">
+            <h4 class="text-xs font-extrabold uppercase tracking-widest text-indigo-300">CGPA Tracking Tips</h4>
+            <ul class="text-xs space-y-2.5 text-indigo-200/90 leading-relaxed">
+              <li class="flex items-start gap-1.5">
+                <span class="text-indigo-500 font-bold">•</span>
+                <span>
+                  The <strong>10.0 point scale</strong> is common for standard universities. Perfect scores yield an <strong>O (Outstanding)</strong> or <strong>10.0</strong> grade points.
+                </span>
+              </li>
+              <li class="flex items-start gap-1.5">
+                <span class="text-indigo-500 font-bold">•</span>
+                <span>
+                  You can specify custom grade points by selecting <strong>"Custom Pt..."</strong> from the grade dropdown of any course.
+                </span>
+              </li>
+              <li class="flex items-start gap-1.5">
+                <span class="text-indigo-500 font-bold">•</span>
+                <span>
+                  Use the <strong>Backup / Restore</strong> tool to save local snapshots to keep multiple draft scenarios safe.
+                </span>
+              </li>
+            </ul>
+          </div>
+
+        </section>
+
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 py-6 mt-16 text-center text-xs text-slate-400">
+      <div class="max-w-7xl mx-auto px-4">
+        <p>© <span id="footer-year">2026</span> CGPA Calculator. Designed for smart student success.</p>
+        <p class="mt-1 text-[11px] text-slate-300">
+          Powered by HTML, CSS, and modern JavaScript - offline data saved locally.
+        </p>
+      </div>
+    </footer>
+
+    <!-- INTERACTIVE APP LOGIC -->
+    <script>
+      // --- CONSTANTS ---
+      const STANDARD_SCALE_GRADES = [
+        { label: "O (Outstanding)", value: 10.0 },
+        { label: "A+ (Excellent)", value: 9.0 },
+        { label: "A (Very Good)", value: 8.0 },
+        { label: "B+ (Good)", value: 7.0 },
+        { label: "B (Above Average)", value: 6.0 },
+        { label: "C (Average)", value: 5.0 },
+        { label: "P (Pass)", value: 4.0 },
+        { label: "F (Fail)", value: 0.0 },
+      ];
+
+      const INITIAL_SEMESTERS = [
+        {
+          id: "sem-1",
+          name: "Semester 1",
+          courses: [
+            { id: "c1", name: "Mathematics I", credits: 4, grade: "O (Outstanding)", gradePoint: 10.0 },
+            { id: "c2", name: "Physics Lab", credits: 2, grade: "A+ (Excellent)", gradePoint: 9.0 },
+            { id: "c3", name: "Computer Programming", credits: 3, grade: "A (Very Good)", gradePoint: 8.0 },
+            { id: "c4", name: "English Composition", credits: 3, grade: "B+ (Good)", gradePoint: 7.0 },
+          ],
+        },
+      ];
+
+      // --- STATE ---
+      let semesters = [];
+      let whatIf = {
+        targetCgpa: 8.5,
+        remainingCredits: 30,
+        currentCgpaInput: 7.5,
+        currentCreditsInput: 60,
+        useCalculatedCurrent: true,
+      };
+      let simulatedFutureGpa = 8.5;
+
+      // --- DOM HELPERS ---
+      function getEl(id) {
+        return document.getElementById(id);
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      // --- STATE MANAGEMENT ---
+      function loadState() {
+        const savedSemesters = localStorage.getItem("gpa_calc_semesters");
+        const savedWhatIf = localStorage.getItem("gpa_calc_what_if");
+        const savedSimFutureGpa = localStorage.getItem("gpa_calc_sim_future_gpa");
+
+        if (savedSemesters) {
+          try {
+            semesters = JSON.parse(savedSemesters);
+          } catch (e) {
+            semesters = JSON.parse(JSON.stringify(INITIAL_SEMESTERS));
+          }
+        } else {
+          semesters = JSON.parse(JSON.stringify(INITIAL_SEMESTERS));
+        }
+
+        if (savedWhatIf) {
+          try {
+            whatIf = JSON.parse(savedWhatIf);
+          } catch (e) {}
+        }
+
+        if (savedSimFutureGpa) {
+          simulatedFutureGpa = parseFloat(savedSimFutureGpa) || 8.5;
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem("gpa_calc_semesters", JSON.stringify(semesters));
+        localStorage.setItem("gpa_calc_what_if", JSON.stringify(whatIf));
+        localStorage.setItem("gpa_calc_sim_future_gpa", simulatedFutureGpa.toString());
+      }
+
+      // --- MATH CALCULATIONS ---
+      function calculateSemesterStats(sem) {
+        let totalCredits = 0;
+        let totalPoints = 0;
+
+        sem.courses.forEach((course) => {
+          if (course.credits > 0 && course.grade !== "") {
+            totalCredits += course.credits;
+            totalPoints += course.credits * course.gradePoint;
+          }
+        });
+
+        const gpa = totalCredits > 0 ? totalPoints / totalCredits : 0;
+        return { gpa, totalCredits };
+      }
+
+      function calculateOverallStats() {
+        let totalCredits = 0;
+        let totalPoints = 0;
+
+        semesters.forEach((sem) => {
+          sem.courses.forEach((course) => {
+            if (course.credits > 0 && course.grade !== "") {
+              totalCredits += course.credits;
+              totalPoints += course.credits * course.gradePoint;
+            }
+          });
+        });
+
+        const cgpa = totalCredits > 0 ? totalPoints / totalCredits : 0;
+        return { cgpa, totalCredits };
+      }
+
+      // --- RENDERING VIEWS ---
+      function render() {
+        renderSemestersList();
+        renderDashboard();
+        renderWhatIfEngine();
+        saveState();
+      }
+
+      function renderSemestersList() {
+        const semestersContainer = getEl("semesters-container");
+        if (!semestersContainer) return;
+
+        if (semesters.length === 0) {
+          semestersContainer.innerHTML = `
+            <div class="bg-white border-2 border-dashed border-slate-200 rounded-3xl p-12 text-center shadow-sm">
+              <svg class="w-12 h-12 text-slate-300 mx-auto mb-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5V3a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1v19a1 1 0 0 1-1 1H6.5a2.5 2.5 0 0 1-2.5-2.5z" />
+              </svg>
+              <h3 class="text-lg font-bold text-slate-800 mb-1">No Semesters Added</h3>
+              <p class="text-xs text-slate-500 mb-6 max-w-sm mx-auto">
+                Create your first semester and begin tracking your academic credits and progress.
+              </p>
+              <button
+                id="btn-create-first-sem"
+                class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-2 mx-auto shadow-md transition-all cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Create First Semester
+              </button>
+            </div>
+          `;
+
+          const btnCreateFirst = getEl("btn-create-first-sem");
+          if (btnCreateFirst) {
+            btnCreateFirst.addEventListener("click", addNewSemester);
+          }
+          return;
+        }
+
+        semestersContainer.innerHTML = semesters
+          .map((sem) => {
+            const { gpa, totalCredits } = calculateSemesterStats(sem);
+
+            const courseRowsHtml = sem.courses
+              .map((course) => {
+                const isCustom = course.grade === "CUSTOM";
+                const gradeOptionsHtml = STANDARD_SCALE_GRADES
+                  .map(
+                    (g) =>
+                      `<option value="${g.label}" ${
+                        course.grade === g.label ? "selected" : ""
+                      }>${g.label} (${g.value.toFixed(1)})</option>`
+                  )
+                  .join("");
+
+                return `
+                <tr class="group hover:bg-slate-50/40 transition-colors" data-course-id="${course.id}">
+                  <td class="py-2.5 pl-1">
+                    <input
+                      type="text"
+                      value="${escapeHtml(course.name)}"
+                      class="course-name-input w-full text-xs font-medium text-slate-700 bg-transparent border border-transparent rounded px-2 py-1 outline-none transition-all focus:border-indigo-500 focus:bg-white"
+                      placeholder="Course Name"
+                      data-sem-id="${sem.id}"
+                      data-course-id="${course.id}"
+                    />
+                  </td>
+                  <td class="py-2.5">
+                    <input
+                      type="number"
+                      min="0"
+                      max="30"
+                      step="0.5"
+                      value="${course.credits || ""}"
+                      class="course-credits-input w-16 text-xs font-bold text-slate-700 border border-transparent rounded px-2 py-1 outline-none transition-all focus:border-indigo-500 focus:bg-white"
+                      placeholder="0"
+                      data-sem-id="${sem.id}"
+                      data-course-id="${course.id}"
+                    />
+                  </td>
+                  <td class="py-2.5">
+                    <select
+                      class="course-grade-select text-xs font-semibold text-slate-700 bg-transparent border border-transparent rounded px-2 py-1 outline-none transition-all cursor-pointer focus:border-indigo-500 focus:bg-white"
+                      data-sem-id="${sem.id}"
+                      data-course-id="${course.id}"
+                    >
+                      ${gradeOptionsHtml}
+                      <option value="CUSTOM" ${isCustom ? "selected" : ""}>Custom Pt...</option>
+                    </select>
+                  </td>
+                  <td class="py-2.5 text-right">
+                    ${
+                      isCustom
+                        ? `<input
+                            type="number"
+                            min="0"
+                            max="10.0"
+                            step="0.01"
+                            value="${course.gradePoint}"
+                            class="course-custom-gp-input w-16 text-right text-xs font-bold text-slate-700 border border-slate-300 rounded px-1.5 py-0.5 outline-none focus:ring-1 focus:ring-indigo-500"
+                            placeholder="0.0"
+                            data-sem-id="${sem.id}"
+                            data-course-id="${course.id}"
+                          />`
+                        : `<span class="text-xs font-bold text-slate-500 pr-2">${course.gradePoint.toFixed(2)}</span>`
+                    }
+                  </td>
+                  <td class="py-2.5 pr-1 text-center">
+                    <button
+                      class="btn-delete-course p-1 text-slate-400 hover:text-red-500 rounded transition-all cursor-pointer"
+                      title="Remove Course"
+                      data-sem-id="${sem.id}"
+                      data-course-id="${course.id}"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6" />
+                      </svg>
+                    </button>
+                  </td>
+                </tr>
+                `;
+              })
+              .join("");
+
+            return `
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" id="semester-card-${sem.id}">
+              <!-- Semester Header -->
+              <div class="bg-slate-50 border-b border-slate-100 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value="${escapeHtml(sem.name)}"
+                    class="semester-name-input font-bold text-slate-800 bg-transparent border-b border-transparent px-1.5 py-0.5 rounded text-sm outline-none transition-all hover:border-slate-300 focus:border-indigo-500 focus:bg-white"
+                    placeholder="Semester Name"
+                    data-sem-id="${sem.id}"
+                  />
+                </div>
+
+                <div class="flex items-center gap-3 self-end sm:self-auto">
+                  <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1 shadow-sm">
+                    <div class="flex flex-col items-end">
+                      <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">GPA</span>
+                      <span class="text-xs font-extrabold text-indigo-600">${gpa.toFixed(2)}</span>
+                    </div>
+                    <div class="h-6 w-[1px] bg-slate-200 mx-1.5"></div>
+                    <div class="flex flex-col items-end">
+                      <span class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Credits</span>
+                      <span class="text-xs font-bold text-slate-700">${totalCredits}</span>
+                    </div>
+                  </div>
+
+                  <button
+                    class="btn-delete-semester p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                    title="Delete Semester"
+                    data-sem-id="${sem.id}"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Course Table -->
+              <div class="px-5 py-3 overflow-x-auto">
+                <table class="w-full min-w-[500px] text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-100 text-[11px] font-semibold text-slate-400 tracking-wider">
+                      <th class="py-2.5 pl-1 w-2/5">Course Title</th>
+                      <th class="py-2.5 w-1/5">Credits</th>
+                      <th class="py-2.5 w-1/5">Grade</th>
+                      <th class="py-2.5 w-1/6 text-right">Grade Pt</th>
+                      <th class="py-2.5 pr-1 w-12 text-center"></th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${courseRowsHtml}
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Add Course Footer -->
+              <div class="bg-slate-50/30 border-t border-slate-100 px-5 py-3 flex justify-between items-center">
+                <button
+                  class="btn-add-course text-xs text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1.5 cursor-pointer hover:underline"
+                  data-sem-id="${sem.id}"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  Add Course
+                </button>
+              </div>
+            </div>
+            `;
+          })
+          .join("");
+
+        bindSemestersEvents();
+      }
+
+      function bindSemestersEvents() {
+        document.querySelectorAll(".semester-name-input").forEach((input) => {
+          input.addEventListener("input", (e) => {
+            const semId = e.target.getAttribute("data-sem-id");
+            const sem = semesters.find((s) => s.id === semId);
+            if (sem) {
+              sem.name = e.target.value;
+              saveState();
+            }
+          });
+        });
+
+        document.querySelectorAll(".course-name-input").forEach((input) => {
+          input.addEventListener("input", (e) => {
+            const semId = e.target.getAttribute("data-sem-id");
+            const courseId = e.target.getAttribute("data-course-id");
+            const sem = semesters.find((s) => s.id === semId);
+            if (sem) {
+              const course = sem.courses.find((c) => c.id === courseId);
+              if (course) {
+                course.name = e.target.value;
+                saveState();
+              }
+            }
+          });
+        });
+
+        document.querySelectorAll(".course-credits-input").forEach((input) => {
+          input.addEventListener("input", (e) => {
+            const semId = e.target.getAttribute("data-sem-id");
+            const courseId = e.target.getAttribute("data-course-id");
+            const val = parseFloat(e.target.value);
+            const sem = semesters.find((s) => s.id === semId);
+            if (sem) {
+              const course = sem.courses.find((c) => c.id === courseId);
+              if (course) {
+                course.credits = isNaN(val) ? 0 : val;
+                render();
+              }
+            }
+          });
+        });
+
+        document.querySelectorAll(".course-grade-select").forEach((select) => {
+          select.addEventListener("change", (e) => {
+            const semId = e.target.getAttribute("data-sem-id");
+            const courseId = e.target.getAttribute("data-course-id");
+            const gradeVal = e.target.value;
+            const sem = semesters.find((s) => s.id === semId);
+
+            if (sem) {
+              const course = sem.courses.find((c) => c.id === courseId);
+              if (course) {
+                course.grade = gradeVal;
+                if (gradeVal === "CUSTOM") {
+                  course.gradePoint = 0.0;
+                } else {
+                  const gradeEntry = STANDARD_SCALE_GRADES.find((g) => g.label === gradeVal);
+                  if (gradeEntry) {
+                    course.gradePoint = gradeEntry.value;
+                  }
+                }
+                render();
+              }
+            }
+          });
+        });
+
+        document.querySelectorAll(".course-custom-gp-input").forEach((input) => {
+          input.addEventListener("input", (e) => {
+            const semId = e.target.getAttribute("data-sem-id");
+            const courseId = e.target.getAttribute("data-course-id");
+            const val = parseFloat(e.target.value);
+            const sem = semesters.find((s) => s.id === semId);
+            if (sem) {
+              const course = sem.courses.find((c) => c.id === courseId);
+              if (course) {
+                course.gradePoint = isNaN(val) ? 0 : Math.min(val, 10.0);
+                renderDashboard();
+                renderWhatIfEngine();
+                saveState();
+              }
+            }
+          });
+        });
+
+        document.querySelectorAll(".btn-add-course").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const semId = e.currentTarget.getAttribute("data-sem-id");
+            const sem = semesters.find((s) => s.id === semId);
+
+            if (sem) {
+              sem.courses.push({
+                id: "c-" + Date.now() + "-" + Math.random().toString(36).substr(2, 4),
+                name: "Course " + (sem.courses.length + 1),
+                credits: 3,
+                grade: STANDARD_SCALE_GRADES[0].label,
+                gradePoint: STANDARD_SCALE_GRADES[0].value,
+              });
+              render();
+            }
+          });
+        });
+
+        document.querySelectorAll(".btn-delete-course").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const semId = e.currentTarget.getAttribute("data-sem-id");
+            const courseId = e.currentTarget.getAttribute("data-course-id");
+            const sem = semesters.find((s) => s.id === semId);
+            if (sem) {
+              sem.courses = sem.courses.filter((c) => c.id !== courseId);
+              render();
+            }
+          });
+        });
+
+        document.querySelectorAll(".btn-delete-semester").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const semId = e.currentTarget.getAttribute("data-sem-id");
+            if (confirm("Are you sure you want to delete this semester? This cannot be undone.")) {
+              semesters = semesters.filter((s) => s.id !== semId);
+              render();
+            }
+          });
+        });
+      }
+
+      function renderDashboard() {
+        const { cgpa, totalCredits } = calculateOverallStats();
+
+        const dashboardCgpaValue = getEl("dashboard-cgpa-value");
+        const dashboardMaxPoints = getEl("dashboard-max-points");
+        const dashboardCreditsValue = getEl("dashboard-credits-value");
+        const dashboardRankValue = getEl("dashboard-rank-value");
+        const circleProgressFill = getEl("circle-progress-fill");
+        const dashboardStatusText = getEl("dashboard-status-text");
+        const liveSumCredits = getEl("live-sum-credits");
+        const liveSumCgpa = getEl("live-sum-cgpa");
+
+        if (dashboardCgpaValue) dashboardCgpaValue.innerText = cgpa.toFixed(2);
+        if (dashboardMaxPoints) dashboardMaxPoints.innerText = "/ 10.0";
+        if (dashboardCreditsValue) dashboardCreditsValue.innerText = totalCredits.toString();
+
+        let rating = "Needs entries";
+        if (totalCredits > 0) {
+          if (cgpa >= 9.0) rating = "Outstanding (Distinction)";
+          else if (cgpa >= 8.0) rating = "Excellent (First Class)";
+          else if (cgpa >= 7.0) rating = "Very Good";
+          else if (cgpa >= 6.0) rating = "Good";
+          else if (cgpa >= 5.0) rating = "Average (Pass)";
+          else rating = "Needs Improvement";
+        }
+        if (dashboardRankValue) dashboardRankValue.innerText = rating;
+
+        if (circleProgressFill) {
+          const circumference = 251.327;
+          const progressRatio = totalCredits > 0 ? cgpa / 10.0 : 0;
+          const dashoffset = circumference * (1 - progressRatio);
+          circleProgressFill.style.strokeDashoffset = dashoffset.toFixed(2);
+        }
+
+        if (dashboardStatusText) {
+          if (semesters.length > 1) {
+            dashboardStatusText.innerText = "Tracking over " + semesters.length + " semesters. Keep up the momentum!";
+          } else if (semesters.length === 1) {
+            dashboardStatusText.innerText = "First semester added. Add more semesters to simulate future progress.";
+          } else {
+            dashboardStatusText.innerText = "Click 'Add Semester' above to begin planning.";
+          }
+        }
+
+        if (liveSumCredits) liveSumCredits.innerText = totalCredits + " credits";
+        if (liveSumCgpa) liveSumCgpa.innerText = cgpa.toFixed(2) + " CGPA";
+      }
+
+      function renderWhatIfEngine() {
+        const { cgpa: liveCgpa, totalCredits: liveCredits } = calculateOverallStats();
+
+        const toggleLiveCalcBtn = getEl("toggle-live-calc-btn");
+        const toggleLiveCalcDot = getEl("toggle-live-calc-dot");
+        const manualStatsContainer = getEl("manual-stats-container");
+        const liveStatsSummary = getEl("live-stats-summary");
+        const simulationVerdictBox = getEl("simulation-verdict-box");
+        const futureGpaSlider = getEl("future-gpa-slider");
+        const sliderMaxLabel = getEl("slider-max-label");
+        const futureGpaSliderValue = getEl("future-gpa-slider-value");
+        const projectedCreditsLabel = getEl("projected-credits-label");
+        const projectedGraduationCgpa = getEl("projected-graduation-cgpa");
+        const projectedGoalLabel = getEl("projected-goal-label");
+
+        const baseCgpa = whatIf.useCalculatedCurrent ? liveCgpa : whatIf.currentCgpaInput;
+        const baseCredits = whatIf.useCalculatedCurrent ? liveCredits : whatIf.currentCreditsInput;
+
+        if (toggleLiveCalcBtn && toggleLiveCalcDot && manualStatsContainer && liveStatsSummary) {
+          if (whatIf.useCalculatedCurrent) {
+            toggleLiveCalcBtn.classList.remove("bg-slate-300");
+            toggleLiveCalcBtn.classList.add("bg-indigo-600");
+            toggleLiveCalcDot.classList.remove("translate-x-0");
+            toggleLiveCalcDot.classList.add("translate-x-5");
+            manualStatsContainer.classList.add("hidden");
+            liveStatsSummary.classList.remove("hidden");
+          } else {
+            toggleLiveCalcBtn.classList.remove("bg-indigo-600");
+            toggleLiveCalcBtn.classList.add("bg-slate-300");
+            toggleLiveCalcDot.classList.remove("translate-x-5");
+            toggleLiveCalcDot.classList.add("translate-x-0");
+            manualStatsContainer.classList.remove("hidden");
+            liveStatsSummary.classList.add("hidden");
+          }
+        }
+
+        const remaining = whatIf.remainingCredits;
+        const target = whatIf.targetCgpa;
+
+        let requiredGpa = 0;
+        let status = "possible";
+
+        if (remaining <= 0) {
+          status = baseCgpa >= target ? "already_achieved" : "impossible_high";
+        } else {
+          const currentPoints = baseCgpa * baseCredits;
+          const totalTargetPoints = target * (baseCredits + remaining);
+          const neededPoints = totalTargetPoints - currentPoints;
+          requiredGpa = neededPoints / remaining;
+
+          if (requiredGpa > 10.0) {
+            status = "impossible_high";
+          } else if (requiredGpa < 0) {
+            status = "already_achieved";
+          } else {
+            status = "possible";
+          }
+        }
+
+        if (simulationVerdictBox) {
+          if (status === "already_achieved") {
+            simulationVerdictBox.innerHTML = `
+              <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 text-emerald-800 text-xs shadow-sm">
+                <p class="font-extrabold flex items-center gap-1.5 mb-1 text-emerald-900">
+                  <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                  Target Already Secured!
+                </p>
+                <p class="text-emerald-700 leading-relaxed">
+                  Your current CGPA of <strong>${baseCgpa.toFixed(2)}</strong> is already above your graduation target of <strong>${target.toFixed(2)}</strong>. You are safely on course!
+                </p>
+              </div>
+            `;
+          } else if (status === "impossible_high") {
+            simulationVerdictBox.innerHTML = `
+              <div class="bg-red-50 border border-red-100 rounded-2xl p-4 text-red-800 text-xs shadow-sm">
+                <p class="font-extrabold flex items-center gap-1.5 mb-1 text-red-900">
+                  <svg class="w-4 h-4 text-red-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                  Out of Reach
+                </p>
+                <p class="text-red-700 leading-relaxed">
+                  To reach your target of <strong>${target.toFixed(2)}</strong>, you'd need a GPA of <strong class="text-red-900">${requiredGpa.toFixed(2)}</strong> over your remaining credits. The maximum possible is 10.0. Try lowering your target or taking more credits.
+                </p>
+              </div>
+            `;
+          } else {
+            simulationVerdictBox.innerHTML = `
+              <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 text-indigo-900 text-xs shadow-sm">
+                <p class="font-extrabold flex items-center gap-1.5 mb-1 text-indigo-950">
+                  <svg class="w-4 h-4 text-indigo-600 shrink-0 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                  </svg>
+                  Target Fully Feasible!
+                </p>
+                <p class="text-indigo-800 leading-relaxed">
+                  You must maintain a minimum average GPA of <strong class="text-indigo-950 text-sm bg-indigo-100/80 px-1.5 py-0.5 rounded font-mono">${requiredGpa.toFixed(2)}</strong> over your remaining <strong>${remaining} credits</strong> to graduate with a CGPA of ${target.toFixed(2)}.
+                </p>
+              </div>
+            `;
+          }
+        }
+
+        if (futureGpaSlider) {
+          futureGpaSlider.max = "10.0";
+        }
+        if (sliderMaxLabel) {
+          sliderMaxLabel.innerText = "10.0 (Perfect)";
+        }
+
+        if (futureGpaSliderValue) {
+          futureGpaSliderValue.innerText = simulatedFutureGpa.toFixed(2) + " Future GPA";
+        }
+        const projectedGraduationCredits = baseCredits + remaining;
+        const projectedCgpaVal =
+          projectedGraduationCredits > 0
+            ? (baseCgpa * baseCredits + simulatedFutureGpa * remaining) / projectedGraduationCredits
+            : 0;
+
+        if (projectedCreditsLabel) {
+          projectedCreditsLabel.innerText = "At graduation (" + projectedGraduationCredits + " total credits)";
+        }
+        if (projectedGraduationCgpa) {
+          projectedGraduationCgpa.innerText = projectedCgpaVal.toFixed(2);
+          if (projectedCgpaVal >= target) {
+            projectedGraduationCgpa.className = "text-xl font-black tracking-tight text-emerald-600";
+          } else {
+            projectedGraduationCgpa.className = "text-xl font-black tracking-tight text-slate-800";
+          }
+        }
+        if (projectedGoalLabel) {
+          projectedGoalLabel.innerText = "Goal: " + target.toFixed(2);
+        }
+      }
+
+      function addNewSemester() {
+        const nextNum = semesters.length + 1;
+        const newSem = {
+          id: "sem-" + Date.now(),
+          name: "Semester " + nextNum,
+          courses: [
+            {
+              id: "c-" + Date.now() + "-1",
+              name: "New Course",
+              credits: 3,
+              grade: STANDARD_SCALE_GRADES[0].label,
+              gradePoint: STANDARD_SCALE_GRADES[0].value,
+            },
+          ],
+        };
+        semesters.push(newSem);
+        render();
+      }
+
+      // --- STATIC CONTROLLERS ---
+      function setupStaticEventListeners() {
+        const addSemesterBtn = getEl("add-semester-btn");
+        if (addSemesterBtn) {
+          addSemesterBtn.addEventListener("click", addNewSemester);
+        }
+
+        const toggleBackupBtn = getEl("toggle-backup-btn");
+        const closeBackupBtn = getEl("close-backup-btn");
+        const importExportPanel = getEl("import-export-panel");
+
+        if (toggleBackupBtn && importExportPanel) {
+          toggleBackupBtn.addEventListener("click", () => {
+            importExportPanel.classList.toggle("hidden");
+          });
+        }
+
+        if (closeBackupBtn && importExportPanel) {
+          closeBackupBtn.addEventListener("click", () => {
+            importExportPanel.classList.add("hidden");
+          });
+        }
+
+        const resetAllBtn = getEl("reset-all-btn");
+        const targetCgpaInput = getEl("target-cgpa-input");
+        const remainingCreditsInput = getEl("remaining-credits-input");
+        const futureGpaSlider = getEl("future-gpa-slider");
+
+        if (resetAllBtn) {
+          resetAllBtn.addEventListener("click", () => {
+            if (confirm("Reset everything? This will clear all semesters and courses.")) {
+              localStorage.clear();
+              semesters = JSON.parse(JSON.stringify(INITIAL_SEMESTERS));
+              whatIf = {
+                targetCgpa: 8.5,
+                remainingCredits: 30,
+                currentCgpaInput: 7.5,
+                currentCreditsInput: 60,
+                useCalculatedCurrent: true,
+              };
+              simulatedFutureGpa = 8.5;
+
+              if (targetCgpaInput) targetCgpaInput.value = "8.50";
+              if (remainingCreditsInput) remainingCreditsInput.value = "30";
+              if (futureGpaSlider) futureGpaSlider.value = "8.50";
+
+              render();
+            }
+          });
+        }
+
+        const exportDataBtn = getEl("export-data-btn");
+        if (exportDataBtn) {
+          exportDataBtn.addEventListener("click", () => {
+            const dataStr = JSON.stringify({ semesters, whatIf, simulatedFutureGpa }, null, 2);
+            const dataUri = "data:application/json;charset=utf-8," + encodeURIComponent(dataStr);
+
+            const link = document.createElement("a");
+            link.setAttribute("href", dataUri);
+            link.setAttribute("download", "cgpa_cumulative_backup.json");
+            link.click();
+          });
+        }
+
+        const importDataBtn = getEl("import-data-btn");
+        const importTextarea = getEl("import-textarea");
+        const importStatusMsg = getEl("import-status-msg");
+
+        if (importDataBtn && importTextarea && importStatusMsg && importExportPanel) {
+          importDataBtn.addEventListener("click", () => {
+            try {
+              importStatusMsg.innerText = "";
+              importStatusMsg.className = "text-xs font-medium text-red-500 flex items-center gap-1";
+
+              const parsed = JSON.parse(importTextarea.value.trim());
+              if (parsed && Array.isArray(parsed.semesters)) {
+                semesters = parsed.semesters;
+                if (parsed.whatIf) {
+                  whatIf = parsed.whatIf;
+                  if (targetCgpaInput) targetCgpaInput.value = whatIf.targetCgpa.toFixed(2);
+                  if (remainingCreditsInput) remainingCreditsInput.value = whatIf.remainingCredits.toString();
+                  
+                  const manualCgpaInput = getEl("manual-cgpa-input");
+                  const manualCreditsInput = getEl("manual-credits-input");
+                  if (manualCgpaInput) manualCgpaInput.value = whatIf.currentCgpaInput.toFixed(2);
+                  if (manualCreditsInput) manualCreditsInput.value = whatIf.currentCreditsInput.toString();
+                }
+                if (parsed.simulatedFutureGpa !== undefined) {
+                  simulatedFutureGpa = parsed.simulatedFutureGpa;
+                  if (futureGpaSlider) futureGpaSlider.value = simulatedFutureGpa.toString();
+                }
+
+                importStatusMsg.innerText = "Restored successfully!";
+                importStatusMsg.className = "text-xs font-medium text-green-600 flex items-center gap-1";
+
+                setTimeout(() => {
+                  importExportPanel.classList.add("hidden");
+                  importTextarea.value = "";
+                  importStatusMsg.innerText = "";
+                }, 1500);
+
+                render();
+              } else {
+                importStatusMsg.innerText = "Error: Backup data must contain semesters.";
+              }
+            } catch (e) {
+              importStatusMsg.innerText = "Error: Invalid JSON format.";
+            }
+          });
+        }
+
+        const toggleLiveCalcBtn = getEl("toggle-live-calc-btn");
+        if (toggleLiveCalcBtn) {
+          toggleLiveCalcBtn.addEventListener("click", () => {
+            whatIf.useCalculatedCurrent = !whatIf.useCalculatedCurrent;
+            renderWhatIfEngine();
+            saveState();
+          });
+        }
+
+        const manualCgpaInput = getEl("manual-cgpa-input");
+        if (manualCgpaInput) {
+          manualCgpaInput.addEventListener("input", (e) => {
+            const val = parseFloat(e.target.value);
+            whatIf.currentCgpaInput = isNaN(val) ? 0 : Math.min(val, 10.0);
+            renderWhatIfEngine();
+            saveState();
+          });
+        }
+
+        const manualCreditsInput = getEl("manual-credits-input");
+        if (manualCreditsInput) {
+          manualCreditsInput.addEventListener("input", (e) => {
+            const val = parseFloat(e.target.value);
+            whatIf.currentCreditsInput = isNaN(val) ? 0 : val;
+            renderWhatIfEngine();
+            saveState();
+          });
+        }
+
+        if (targetCgpaInput) {
+          targetCgpaInput.addEventListener("input", (e) => {
+            const val = parseFloat(e.target.value);
+            whatIf.targetCgpa = isNaN(val) ? 0 : Math.min(val, 10.0);
+            renderWhatIfEngine();
+            saveState();
+          });
+        }
+
+        if (remainingCreditsInput) {
+          remainingCreditsInput.addEventListener("input", (e) => {
+            const val = parseFloat(e.target.value);
+            whatIf.remainingCredits = isNaN(val) || val <= 0 ? 1 : val;
+            renderWhatIfEngine();
+            saveState();
+          });
+        }
+
+        if (futureGpaSlider) {
+          futureGpaSlider.addEventListener("input", (e) => {
+            simulatedFutureGpa = parseFloat(e.target.value);
+            const futureGpaSliderValue = getEl("future-gpa-slider-value");
+            if (futureGpaSliderValue) {
+              futureGpaSliderValue.innerText = simulatedFutureGpa.toFixed(2) + " Future GPA";
+            }
+            renderWhatIfEngine();
+            saveState();
+          });
+        }
+
+        const footerYear = getEl("footer-year");
+        if (footerYear) {
+          footerYear.innerText = new Date().getFullYear().toString();
+        }
+      }
+
+      // --- BOOTSTRAP ---
+      loadState();
+      setupStaticEventListeners();
+      render();
+    </script>
+  </body>
+</html>
